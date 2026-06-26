@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>뷰티 급등영상 조회 및 유튜브 대본 목차 생성기</title>
+    <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Boxicons for icons -->
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <style>
+        /* CSS Variables */
+        :root {
+            --bg-color: #0b0f19;
+            --surface-color: rgba(255, 255, 255, 0.03);
+            --surface-border: rgba(255, 255, 255, 0.08);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent-primary: #ef4444; /* YouTube Red */
+            --accent-secondary: #8b5cf6; /* AI Purple */
+            --accent-gradient: linear-gradient(135deg, #ef4444 0%, #f43f5e 100%);
+            --ai-gradient: linear-gradient(135deg, #8b5cf6 0%, #c084fc 100%);
+            --success: #10b981;
+            --radius: 16px;
+            --font-family: 'Pretendard', sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            font-family: var(--font-family);
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(239, 68, 68, 0.05), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(139, 92, 246, 0.05), transparent 25%);
+            overflow-x: hidden;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 3rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--surface-border);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logo i {
+            font-size: 1.8rem;
+            background: none;
+            -webkit-text-fill-color: var(--accent-primary);
+        }
+
+        .settings-btn {
+            background: var(--surface-color);
+            border: 1px solid var(--surface-border);
+            color: var(--text-primary);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .settings-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: rotate(30deg);
+        }
+
+        /* Search Section */
+        .search-section {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 3rem;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .search-input-wrapper {
+            flex: 1;
+            position: relative;
+        }
+
+        .duration-select {
+            padding: 1rem;
+            border-radius: var(--radius);
+            border: 1px solid var(--surface-border);
+            background: var(--surface-color);
+            color: var(--text-primary);
+            font-size: 1rem;
+            font-family: inherit;
+            outline: none;
+            backdrop-filter: blur(10px);
+            cursor: pointer;
+            min-width: 140px;
+        }
+
+        .duration-select option {
+            background: var(--bg-color);
+            color: var(--text-primary);
+        }
+
+        .search-input-wrapper i {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+            font-size: 1.2rem;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 1rem 1rem 1rem 3rem;
+            border-radius: var(--radius);
+            border: 1px solid var(--surface-border);
+            background: var(--surface-color);
+            color: var(--text-primary);
+            font-size: 1rem;
+            font-family: inherit;
+            outline: none;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .search-input:focus {
+            border-color: var(--accent-secondary);
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
+        }
+
+        .search-btn {
+            padding: 0 2rem;
+            border-radius: var(--radius);
+            border: none;
+            background: var(--accent-gradient);
+            color: white;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .search-btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -10px var(--accent-primary);
+        }
+
+        /* Usage Guide */
+        .usage-guide {
+            background: rgba(139, 92, 246, 0.1);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            color: var(--text-primary);
+            line-height: 1.6;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .usage-guide h3 {
+            color: var(--accent-secondary);
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.1rem;
+        }
+        .usage-guide ul {
+            padding-left: 1.5rem;
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+        .usage-guide li {
+            margin-bottom: 0.4rem;
+        }
+
+        /* Results Status */
+        .status-text {
+            text-align: center;
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+            font-size: 0.95rem;
+        }
+
+        /* Video Grid */
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.5rem;
+        }
+
+        /* Video Card */
+        .video-card {
+            background: var(--surface-color);
+            border: 1px solid var(--surface-border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            backdrop-filter: blur(10px);
+        }
+
+        .video-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 10px 30px -10px rgba(0,0,0,0.5);
+        }
+
+        .thumbnail {
+            width: 100%;
+            aspect-ratio: 16/9;
+            object-fit: cover;
+            border-bottom: 1px solid var(--surface-border);
+        }
+
+        .card-content {
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .video-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            line-height: 1.4;
+            margin-bottom: 0.5rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .channel-name {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .metrics {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+            margin-top: auto;
+        }
+
+        .metric-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+        }
+
+        .metric-label {
+            color: var(--text-secondary);
+        }
+
+        .metric-value {
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .highlight-breakout { color: var(--success); }
+        .highlight-satisfaction { color: #f59e0b; }
+        .highlight-velocity { color: #3b82f6; }
+
+        .ai-btn {
+            width: 100%;
+            padding: 0.75rem;
+            border-radius: 8px;
+            border: none;
+            background: var(--ai-gradient);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .ai-btn:hover {
+            opacity: 0.9;
+            box-shadow: 0 5px 15px -5px var(--accent-secondary);
+        }
+
+        .ai-btn:disabled {
+            background: #475569;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        /* Modals */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal-content {
+            background: #1e293b;
+            border: 1px solid var(--surface-border);
+            border-radius: var(--radius);
+            width: 90%;
+            max-width: 500px;
+            padding: 2rem;
+            transform: translateY(20px);
+            transition: all 0.3s ease;
+            position: relative;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: translateY(0);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .modal-close:hover {
+            color: white;
+        }
+
+        .modal-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        /* AI Keywords & Script */
+        .keyword-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .keyword-chip {
+            background: rgba(139, 92, 246, 0.2);
+            border: 1px solid rgba(139, 92, 246, 0.5);
+            color: #d8b4fe;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .keyword-chip:hover {
+            background: rgba(139, 92, 246, 0.4);
+            transform: translateY(-2px);
+        }
+        
+        #scriptOutlineSection {
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--surface-border);
+            display: none;
+        }
+            margin-bottom: 0.5rem;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            border: 1px solid var(--surface-border);
+            background: rgba(0,0,0,0.2);
+            color: white;
+            font-family: inherit;
+            outline: none;
+        }
+
+        .form-input:focus {
+            border-color: var(--accent-secondary);
+        }
+
+        .save-btn {
+            width: 100%;
+            padding: 0.75rem;
+            border-radius: 8px;
+            border: none;
+            background: var(--text-primary);
+            color: var(--bg-color);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 1rem;
+        }
+
+        .save-btn:hover {
+            background: #e2e8f0;
+        }
+
+        /* AI Result Modal (Larger) */
+        #aiModal .modal-content {
+            max-width: 800px;
+        }
+
+        .markdown-body {
+            line-height: 1.6;
+            color: var(--text-primary);
+        }
+
+        .markdown-body h2 {
+            margin-top: 1.5rem;
+            margin-bottom: 0.75rem;
+            font-size: 1.3rem;
+            color: var(--accent-secondary);
+        }
+        
+        .markdown-body h3 {
+            margin-top: 1.25rem;
+            margin-bottom: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        .markdown-body p {
+            margin-bottom: 1rem;
+            color: #cbd5e1;
+        }
+
+        .markdown-body ul {
+            margin-bottom: 1rem;
+            padding-left: 1.5rem;
+            color: #cbd5e1;
+        }
+
+        .markdown-body li {
+            margin-bottom: 0.25rem;
+        }
+        
+        .markdown-body strong {
+            color: white;
+            font-weight: 600;
+        }
+
+        /* Loaders */
+        .loader {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class='bx bxl-youtube'></i>
+                뷰티 급등영상 조회 및 유튜브 대본 목차 생성기
+            </div>
+            <button class="settings-btn" id="openSettingsBtn" title="API 설정">
+                <i class='bx bx-cog'></i>
+            </button>
+        </header>
+
+        <div class="search-section">
+            <select id="videoDurationSelect" class="duration-select">
+                <option value="any">전체 (길이 무관)</option>
+                <option value="short">숏폼 (4분 미만)</option>
+                <option value="long">롱폼 (4분 이상)</option>
+            </select>
+            <div class="search-input-wrapper">
+                <i class='bx bx-search'></i>
+                <input type="text" id="searchInput" class="search-input" placeholder="뷰티 관련 키워드를 입력하세요 (예: 여드름 흉터, 피부 관리)" autocomplete="off" onkeypress="if(event.key === 'Enter') searchVideos()">
+            </div>
+            <button class="search-btn" onclick="searchVideos()" id="searchBtn">
+                <span>검색</span>
+            </button>
+        </div>
+
+        <div class="usage-guide" id="usageGuide">
+            <h3><i class='bx bx-info-circle'></i> 사용 안내</h3>
+            <ul>
+                <li>키워드로 검색하여 알고리즘을 탄 <strong>급등 영상을 확인</strong>해 줍니다.</li>
+                <li><strong>[AI 분석 및 소재 추천]</strong> 버튼을 클릭하면 해당 영상의 시청자 댓글을 분석합니다.</li>
+                <li>다음 영상으로 제작하면 좋을 <strong>핵심 기획 키워드 5개를 추천</strong>해 줍니다.</li>
+                <li>그중 <strong>1개의 키워드를 선택하면 맞춤형 대본 목차(기획안)를 생성</strong>해 줍니다.</li>
+            </ul>
+        </div>
+
+        <div class="status-text" id="statusText">키워드를 검색하여 알고리즘을 탄 영상을 찾아보세요.</div>
+
+        <div class="video-grid" id="videoGrid">
+            <!-- Video Cards will be inserted here -->
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal-overlay" id="settingsModal">
+        <div class="modal-content">
+            <button class="modal-close" id="closeSettingsBtn"><i class='bx bx-x'></i></button>
+            <div class="modal-title">
+                <i class='bx bx-key'></i> API 설정
+            </div>
+            <div class="form-group">
+                <label class="form-label">YouTube Data API v3 Key</label>
+                <input type="password" id="ytKeyInput" class="form-input" placeholder="AIzaSy...">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Gemini API Key</label>
+                <input type="password" id="geminiKeyInput" class="form-input" placeholder="AIzaSy...">
+            </div>
+            <button class="save-btn" onclick="saveKeys()">저장하기</button>
+        </div>
+    </div>
+
+    <!-- AI Analysis Modal -->
+    <div class="modal-overlay" id="aiModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeAiModal()"><i class='bx bx-x'></i></button>
+            <div class="modal-title">
+                <i class='bx bx-bot'></i> AI 영상 반응 분석 및 추천 키워드
+            </div>
+            <div id="aiResultContent" class="markdown-body">
+                <!-- 1단계: 시청자 반응 요약 및 키워드 추천 -->
+            </div>
+            <div id="scriptOutlineSection" class="markdown-body">
+                <h3 style="color: var(--accent-secondary); margin-bottom: 1rem;"><i class='bx bx-edit-alt'></i> 대본 목차 기획안</h3>
+                <div id="scriptContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State
+        let apiKeys = {
+            yt: localStorage.getItem('ytKey') || '',
+            gemini: localStorage.getItem('geminiKey') || ''
+        };
+
+        // DOM Elements
+        const videoDurationSelect = document.getElementById('videoDurationSelect');
+        const settingsModal = document.getElementById('settingsModal');
+        const openSettingsBtn = document.getElementById('openSettingsBtn');
+        const closeSettingsBtn = document.getElementById('closeSettingsBtn');
+        const ytKeyInput = document.getElementById('ytKeyInput');
+        const geminiKeyInput = document.getElementById('geminiKeyInput');
+        const searchInput = document.getElementById('searchInput');
+        const searchBtn = document.getElementById('searchBtn');
+        const statusText = document.getElementById('statusText');
+        const videoGrid = document.getElementById('videoGrid');
+        const aiModal = document.getElementById('aiModal');
+        const aiResultContent = document.getElementById('aiResultContent');
+
+        // Initialization
+        if (!apiKeys.yt || !apiKeys.gemini) {
+            openSettingsModal();
+        }
+
+        // Settings Logic
+        openSettingsBtn.addEventListener('click', openSettingsModal);
+        closeSettingsBtn.addEventListener('click', () => settingsModal.classList.remove('active'));
+
+        function openSettingsModal() {
+            ytKeyInput.value = apiKeys.yt;
+            geminiKeyInput.value = apiKeys.gemini;
+            settingsModal.classList.add('active');
+        }
+
+        function saveKeys() {
+            apiKeys.yt = ytKeyInput.value.trim();
+            apiKeys.gemini = geminiKeyInput.value.trim();
+            localStorage.setItem('ytKey', apiKeys.yt);
+            localStorage.setItem('geminiKey', apiKeys.gemini);
+            settingsModal.classList.remove('active');
+            
+            if(!apiKeys.yt || !apiKeys.gemini) {
+                alert('API 키를 모두 입력해주세요.');
+            }
+        }
+
+        // Utils
+        function formatNumber(num) {
+            if (num >= 10000) {
+                return (num / 10000).toFixed(1) + '만';
+            } else if (num >= 1000) {
+                return (num / 1000).toFixed(1) + '천';
+            }
+            return num.toString();
+        }
+
+        function calculateDaysSince(dateString) {
+            const uploadDate = new Date(dateString);
+            const today = new Date();
+            const diffTime = Math.abs(today - uploadDate);
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            return diffDays > 0 ? diffDays : 1;
+        }
+
+        function parseMarkdown(text) {
+            let html = text.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+            html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            html = html.replace(/^### (.*$)/gim, '<h3>$1</h3>');
+            html = html.replace(/^## (.*$)/gim, '<h2>$1</h2>');
+            html = html.replace(/^# (.*$)/gim, '<h1>$1</h1>');
+            
+            html = html.replace(/((?:^[\*\-] .*(?:\n|$))+)/gim, function(match) {
+                const items = match.trim().split('\n').map(line => {
+                    return `<li>${line.replace(/^[\*\-] /, '')}</li>`;
+                }).join('');
+                return `<ul>${items}</ul>`;
+            });
+
+            html = html.split(/(<\/?[a-z0-9]+>)/gi).map(part => {
+                if (part.startsWith('<')) return part;
+                return part.replace(/\n/g, '<br/>');
+            }).join('');
+            
+            return html;
+        }
+
+        // Search and Fetch Data
+        async function searchVideos() {
+            const query = searchInput.value.trim();
+            if (!query) return;
+            if (!apiKeys.yt) {
+                alert('YouTube Data API 키를 설정해주세요.');
+                openSettingsModal();
+                return;
+            }
+
+            // Set Loading state
+            searchBtn.innerHTML = `<span class="loader"></span>`;
+            searchBtn.disabled = true;
+            statusText.innerText = "데이터를 수집하고 분석하는 중입니다...";
+            videoGrid.innerHTML = '';
+            const usageGuide = document.getElementById('usageGuide');
+            if(usageGuide) usageGuide.style.display = 'none';
+
+            try {
+                // 1. Search Videos
+                const beautyKeywords = " 피부 OR 미용 OR 여드름 OR 흉터치료 OR 뷰티 OR 한의원";
+                const searchQuery = query + beautyKeywords;
+                
+                let durationParam = "";
+                const durationVal = videoDurationSelect.value;
+                if (durationVal !== "any") {
+                    durationParam = `&videoDuration=${durationVal}`;
+                }
+                
+                const searchRes = await fetch(`https://www.googleapis.com/youtube/v3/search?part=snippet&maxResults=12&regionCode=KR&relevanceLanguage=ko&q=${encodeURIComponent(searchQuery)}&type=video${durationParam}&key=${apiKeys.yt}`);
+                const searchData = await searchRes.json();
+                
+                if (searchData.error) throw new Error(searchData.error.message);
+                if (!searchData.items || searchData.items.length === 0) {
+                    statusText.innerText = "검색 결과가 없습니다.";
+                    return;
+                }
+
+                const videoIds = searchData.items.map(item => item.id.videoId).join(',');
+                const channelIds = [...new Set(searchData.items.map(item => item.snippet.channelId))].join(',');
+
+                // 2. Get Video Statistics
+                const videosRes = await fetch(`https://www.googleapis.com/youtube/v3/videos?part=statistics,snippet&id=${videoIds}&key=${apiKeys.yt}`);
+                const videosData = await videosRes.json();
+
+                // 3. Get Channel Statistics
+                const channelsRes = await fetch(`https://www.googleapis.com/youtube/v3/channels?part=statistics&id=${channelIds}&key=${apiKeys.yt}`);
+                const channelsData = await channelsRes.json();
+
+                // Create Channel Map
+                const channelMap = {};
+                channelsData.items.forEach(ch => {
+                    channelMap[ch.id] = {
+                        subscriberCount: parseInt(ch.statistics.subscriberCount || 0)
+                    };
+                });
+
+                // 4. Merge Data and Calculate Metrics
+                let analyzedVideos = videosData.items.map(video => {
+                    const snippet = video.snippet;
+                    const stats = video.statistics;
+                    const channel = channelMap[snippet.channelId];
+                    
+                    const views = parseInt(stats.viewCount || 0);
+                    const likes = parseInt(stats.likeCount || 0);
+                    const comments = parseInt(stats.commentCount || 0);
+                    const subs = channel.subscriberCount || 0;
+                    
+                    // Metrics
+                    const breakoutScore = subs > 0 ? (views / subs) : 0;
+                    const daysSince = calculateDaysSince(snippet.publishedAt);
+                    const velocity = views / daysSince;
+                    const satisfaction = views > 0 ? ((likes + comments) / views) * 100 : 0;
+
+                    return {
+                        id: video.id,
+                        title: snippet.title,
+                        channelTitle: snippet.channelTitle,
+                        thumbnail: snippet.thumbnails.medium.url,
+                        views,
+                        subs,
+                        likes,
+                        comments,
+                        breakoutScore,
+                        velocity,
+                        satisfaction,
+                        publishedAt: snippet.publishedAt
+                    };
+                });
+
+                // Sort by Breakout Score (Descending)
+                analyzedVideos.sort((a, b) => b.breakoutScore - a.breakoutScore);
+
+                // Render
+                statusText.innerHTML = `<strong>'${query}'</strong>에 대한 알고리즘 분석 결과 (퍼포먼스 배수 순 정렬)`;
+                renderVideos(analyzedVideos);
+
+            } catch (error) {
+                console.error(error);
+                statusText.innerHTML = `<span style="color:var(--accent-primary)">오류 발생: ${error.message}</span>`;
+            } finally {
+                searchBtn.innerHTML = `<span>검색</span>`;
+                searchBtn.disabled = false;
+            }
+        }
+
+        // Render Video Cards
+        function renderVideos(videos) {
+            videoGrid.innerHTML = '';
+            videos.forEach(video => {
+                const breakoutHtml = video.breakoutScore >= 1 
+                    ? `<span class="highlight-breakout">${video.breakoutScore.toFixed(1)}배 <i class='bx bx-trending-up'></i></span>`
+                    : `<span>${video.breakoutScore.toFixed(2)}배</span>`;
+                
+                const card = document.createElement('div');
+                card.className = 'video-card';
+                
+                // Store data for AI analysis in dataset
+                const dataString = JSON.stringify({
+                    id: video.id,
+                    title: video.title,
+                    views: video.views,
+                    breakout: video.breakoutScore.toFixed(1),
+                    satisfaction: video.satisfaction.toFixed(2)
+                }).replace(/'/g, "&#39;");
+
+                card.innerHTML = `
+                    <a href="https://www.youtube.com/watch?v=${video.id}" target="_blank" title="유튜브에서 영상 보기">
+                        <img src="${video.thumbnail}" alt="Thumbnail" class="thumbnail">
+                    </a>
+                    <div class="card-content">
+                        <div class="video-title" title="${video.title.replace(/"/g, '&quot;')}">${video.title}</div>
+                        <div class="channel-name"><i class='bx bx-user-circle'></i> ${video.channelTitle}</div>
+                        
+                        <div class="metrics">
+                            <div class="metric-row">
+                                <span class="metric-label">퍼포먼스 (조회/구독)</span>
+                                <span class="metric-value">${breakoutHtml}</span>
+                            </div>
+                            <div class="metric-row">
+                                <span class="metric-label">초기 속도 (조회/일)</span>
+                                <span class="metric-value highlight-velocity">${formatNumber(Math.round(video.velocity))}회/일</span>
+                            </div>
+                            <div class="metric-row">
+                                <span class="metric-label">만족도 (반응률)</span>
+                                <span class="metric-value highlight-satisfaction">${video.satisfaction.toFixed(2)}%</span>
+                            </div>
+                            <div class="metric-row" style="margin-top: 5px; color: var(--text-secondary); font-size: 0.8rem;">
+                                <span>조회: ${formatNumber(video.views)}</span>
+                                <span>구독: ${formatNumber(video.subs)}</span>
+                            </div>
+                        </div>
+
+                        <button class="ai-btn" onclick='analyzeVideo(this, ${dataString})'>
+                            <i class='bx bx-brain'></i> AI 분석 및 소재 추천
+                        </button>
+                    </div>
+                `;
+                videoGrid.appendChild(card);
+            });
+        }
+
+        function closeAiModal() {
+            aiModal.classList.remove('active');
+        }
+
+        // Fetch Comments and Analyze with Gemini
+        async function analyzeVideo(btnElement, videoData) {
+            if (!apiKeys.gemini) {
+                alert('Gemini API 키를 설정해주세요.');
+                openSettingsModal();
+                return;
+            }
+
+            const originalBtnText = btnElement.innerHTML;
+            btnElement.innerHTML = `<span class="loader"></span> 분석 중...`;
+            btnElement.disabled = true;
+
+            try {
+                // 1. Fetch Comments
+                const commentsRes = await fetch(`https://www.googleapis.com/youtube/v3/commentThreads?part=snippet&videoId=${videoData.id}&maxResults=40&order=relevance&key=${apiKeys.yt}`);
+                const commentsData = await commentsRes.json();
+
+                let commentsText = "댓글이 없습니다.";
+                if (commentsData.items) {
+                    commentsText = commentsData.items.map(item => {
+                        const topComment = item.snippet.topLevelComment.snippet;
+                        let text = topComment.textDisplay.replace(/<[^>]+>/g, '').substring(0, 200);
+                        return `- ${text} (좋아요: ${topComment.likeCount})`;
+                    }).join('\n');
+                }
+
+                // 2. Prepare Prompt for 1st Stage (JSON Output)
+                const prompt = `너는 유튜브 뷰티/미용/한의원(피부, 여드름, 흉터, 한방 치료 등) 콘텐츠 전문 기획자야.
+다음은 급상승한 유튜브 영상의 데이터와 실제 시청자 댓글이야.
+
+[영상 데이터]
+- 영상 제목: ${videoData.title}
+- 조회수: ${formatNumber(videoData.views)}
+
+[시청자 댓글 (상위 반응)]
+${commentsText}
+
+위 데이터를 바탕으로 사람들의 반응을 분석하고, 자주 언급된 핵심 키워드 5개를 뽑아줘. 내가 그 중 하나를 선택해 새로운 영상을 만들 예정이야.
+응답은 반드시 아래 JSON 형식으로만 반환해줘.
+
+{
+  "reaction_summary": "시청자들이 어떤 반응을 보였고, 어떤 점에 열광/공감했는지 3~4문장으로 요약 (마크다운 포맷팅 사용 가능)",
+  "keywords": ["추천주제1", "추천주제2", "추천주제3", "추천주제4", "추천주제5"]
+}
+`;
+
+                const reqBody = {
+                    contents: [{ parts: [{ text: prompt }] }],
+                    generationConfig: {
+                        temperature: 0.7,
+                        responseMimeType: "application/json"
+                    }
+                };
+
+                const geminiRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKeys.gemini}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(reqBody)
+                });
+
+                const geminiData = await geminiRes.json();
+                if (geminiData.error) throw new Error(geminiData.error.message);
+
+                const aiText = geminiData.candidates[0].content.parts[0].text;
+                const resultObj = JSON.parse(aiText);
+                
+                // Hide script section initially
+                document.getElementById('scriptOutlineSection').style.display = 'none';
+                
+                // Render summary
+                let htmlContent = `<h3>📊 시청자 반응 분석</h3>`;
+                htmlContent += `<p>${parseMarkdown(resultObj.reaction_summary)}</p>`;
+                
+                htmlContent += `<h3>💡 추천 주제 (클릭하여 대본 생성)</h3>`;
+                htmlContent += `<div class="keyword-chips">`;
+                
+                const safeVideoData = JSON.stringify(videoData).replace(/'/g, "&#39;");
+                resultObj.keywords.forEach(kw => {
+                    htmlContent += `<button class="keyword-chip" onclick='generateScriptOutline("${kw}", ${safeVideoData})'>${kw}</button>`;
+                });
+                htmlContent += `</div>`;
+                
+                aiResultContent.innerHTML = htmlContent;
+                aiModal.classList.add('active');
+
+            } catch (error) {
+                console.error(error);
+                alert(`분석 중 오류가 발생했습니다: ${error.message}`);
+            } finally {
+                btnElement.innerHTML = originalBtnText;
+                btnElement.disabled = false;
+            }
+        }
+
+        async function generateScriptOutline(keyword, videoData) {
+            const scriptSection = document.getElementById('scriptOutlineSection');
+            const scriptContent = document.getElementById('scriptContent');
+            
+            scriptSection.style.display = 'block';
+            scriptContent.innerHTML = `<br/><span class="loader" style="border-top-color: var(--accent-secondary)"></span> 대본 목차 작성 중...`;
+            
+            // Scroll to the bottom gently
+            setTimeout(() => {
+                aiModal.querySelector('.modal-content').scrollTo({ top: 10000, behavior: 'smooth' });
+            }, 100);
+
+            try {
+                const prompt = `너는 유튜브 뷰티/미용/한의원(피부, 여드름, 흉터, 한방 치료 등) 전문 대본 작가야.
+벤치마킹한 원본 영상 제목은 "${videoData.title}" 이고,
+사용자가 선택한 새로운 콘텐츠 기획 키워드는 "${keyword}" 야.
+
+이 키워드("${keyword}")를 주제로 당장 촬영에 들어갈 수 있는 매력적인 유튜브 영상의 대본 목차(기획안)를 작성해줘.
+응답은 마크다운으로 깔끔하게 작성하고 아래 내용이 포함되어야 해.
+
+1. 시선을 끄는 제목 아이디어 3가지
+2. 썸네일 기획안 (시각적 요소 강조)
+3. 3초 후킹 대본 (도입부 대사)
+4. 본문 목차 (Step 1, Step 2...)
+5. 아웃트로 (콜투액션 포함)`;
+
+                const reqBody = {
+                    contents: [{ parts: [{ text: prompt }] }],
+                    generationConfig: {
+                        temperature: 0.7
+                    }
+                };
+
+                const geminiRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKeys.gemini}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(reqBody)
+                });
+
+                const geminiData = await geminiRes.json();
+                if (geminiData.error) throw new Error(geminiData.error.message);
+
+                const aiText = geminiData.candidates[0].content.parts[0].text;
+                scriptContent.innerHTML = parseMarkdown(aiText);
+                
+                // Scroll again after rendering
+                setTimeout(() => {
+                    aiModal.querySelector('.modal-content').scrollTo({ top: 10000, behavior: 'smooth' });
+                }, 100);
+
+            } catch (error) {
+                console.error(error);
+                scriptContent.innerHTML = `<span style="color:var(--accent-primary)">오류 발생: ${error.message}</span>`;
+            }
+        }
+    </script>
+</body>
+</html>
